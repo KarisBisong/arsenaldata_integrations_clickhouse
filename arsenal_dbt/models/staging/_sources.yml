@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Raw ESPN API responses landed in Cloudflare R2 by the arsenal_ingestion Dagster pipeline, exposed in ClickHouse through S3-engine tables. Each row is one file, with the whole response in the json column.
+    tables:
+      - name: schedule_r2
+        meta:
+          dagster:
+            asset_key: ["arsenal_schedule_raw"]
+        description: Season results and fixtures (arsenal/schedule/season=YYYY/dt=YYYY-MM-DD/schedule_<ts>_{results,fixtures}.json).
+      - name: match_details_r2
+        meta:
+          dagster:
+            asset_key: ["arsenal_match_details_raw"]
+        description: One file per finished match (arsenal/match_details/season=YYYY/<match_id>.json), overwritten when pulled again.
+      - name: standings_r2
+        meta:
+          dagster:
+            asset_key: ["arsenal_standings_raw"]
+        description: Premier League table (arsenal/standings/season=YYYY/dt=YYYY-MM-DD/standings_<ts>.json).

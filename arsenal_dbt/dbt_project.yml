@@ -1,0 +1,24 @@
+name: 'arsenal_dbt'
+version: '1.0.0'
+profile: 'arsenal_dbt'
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  # ESPN's team ID for Arsenal.
+  arsenal_team_id: '359'
+
+models:
+  arsenal_dbt:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
