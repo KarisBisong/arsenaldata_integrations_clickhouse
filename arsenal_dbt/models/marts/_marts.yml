@@ -1,0 +1,120 @@
+version: 2
+
+models:
+  - name: fct_matches
+    description: Every Arsenal match this season, played and upcoming, in all competitions, from Arsenal's side.
+    columns:
+      - name: match_id
+        description: ESPN match ID. Joins to the other match tables.
+        data_tests:
+          - not_null
+          - unique
+      - name: kickoff_at
+        description: Kickoff time in UTC.
+        data_tests:
+          - not_null
+      - name: match_date
+        description: Date of kickoff in London.
+      - name: is_kickoff_confirmed
+        description: False while ESPN only has a provisional kickoff time.
+      - name: venue_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['home', 'away', 'neutral']
+      - name: opponent_name
+        data_tests:
+          - not_null
+      - name: goals_for
+        description: Arsenal goals, excluding shootouts. Null until played.
+      - name: result
+        description: W, D or L on goals, excluding shootouts. Null until played.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['W', 'D', 'L']
+      - name: league_points
+        description: Premier League points won. Null for other competitions and unplayed matches.
+      - name: shootout_result
+        description: W or L in the penalty shootout. Null when there was none.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['W', 'L']
+
+  - name: fct_match_team_stats
+    description: Team stats per finished match, one row for Arsenal and one for the opponent.
+    columns:
+      - name: match_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_matches')
+                field: match_id
+      - name: team_id
+        data_tests:
+          - not_null
+      - name: home_away
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['home', 'away']
+      - name: pass_completion_pct
+        description: Worked out from the pass counts. ESPN's own figure is rounded to one decimal of a fraction (0.9).
+
+  - name: fct_player_match_stats
+    description: Player stats per finished match, for everyone in either squad.
+    columns:
+      - name: match_id
+        data_tests:
+          - not_null
+      - name: player_id
+        data_tests:
+          - not_null
+      - name: player_name
+        data_tests:
+          - not_null
+      - name: position
+        description: Position played. Substitute for anyone who did not start.
+      - name: has_played
+        description: True if the player started or came on.
+
+  - name: fct_match_events
+    description: Key events per finished match, such as goals, cards and substitutions.
+    columns:
+      - name: match_id
+        data_tests:
+          - not_null
+      - name: event_id
+        data_tests:
+          - not_null
+      - name: is_goal
+        description: True for goals, excluding shootout kicks.
+      - name: minute
+        description: "Match clock, e.g. 45'+3'."
+      - name: player_name
+        description: "Main player: the scorer, the player booked, or the player coming on."
+      - name: second_player_name
+        description: "Other player: the assist on a goal, or the player going off."
+
+  - name: fct_league_table_daily
+    description: Premier League table, one row per team per day pulled.
+    columns:
+      - name: snapshot_date
+        description: London date of the pull.
+        data_tests:
+          - not_null
+      - name: team_id
+        data_tests:
+          - not_null
+      - name: position
+        data_tests:
+          - not_null
+      - name: points
+        data_tests:
+          - not_null
+      - name: qualification
+        description: "Where this position leads, e.g. Champions League."

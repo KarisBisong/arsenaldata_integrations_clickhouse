@@ -1,0 +1,121 @@
+version: 2
+
+models:
+  - name: stg_matches
+    description: One row per match per schedule pull, with scores by home and away team.
+    columns:
+      - name: source_file
+        description: R2 file the row came from.
+        data_tests:
+          - not_null
+      - name: pulled_at
+        description: UTC time the file was pulled.
+        data_tests:
+          - not_null
+      - name: match_id
+        data_tests:
+          - not_null
+      - name: season
+        description: Year the season starts, e.g. 2026 for 2026-27.
+        data_tests:
+          - not_null
+      - name: kickoff_at
+        description: Kickoff time in UTC.
+        data_tests:
+          - not_null
+      - name: home_team_id
+        data_tests:
+          - not_null
+      - name: away_team_id
+        data_tests:
+          - not_null
+
+  - name: stg_match_team_stats
+    description: One row per team per finished match.
+    columns:
+      - name: source_file
+        description: R2 file the row came from.
+        data_tests:
+          - not_null
+      - name: pulled_at
+        description: UTC time the file was pulled.
+        data_tests:
+          - not_null
+      - name: match_id
+        data_tests:
+          - not_null
+      - name: team_id
+        data_tests:
+          - not_null
+      - name: home_away
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['home', 'away']
+
+  - name: stg_match_players
+    description: One row per squad player per finished match, both teams.
+    columns:
+      - name: source_file
+        description: R2 file the row came from.
+        data_tests:
+          - not_null
+      - name: pulled_at
+        description: UTC time the file was pulled.
+        data_tests:
+          - not_null
+      - name: match_id
+        data_tests:
+          - not_null
+      - name: team_id
+        data_tests:
+          - not_null
+      - name: player_id
+        data_tests:
+          - not_null
+
+  - name: stg_match_events
+    description: One row per key event per finished match.
+    columns:
+      - name: source_file
+        description: R2 file the row came from.
+        data_tests:
+          - not_null
+      - name: pulled_at
+        description: UTC time the file was pulled.
+        data_tests:
+          - not_null
+      - name: match_id
+        data_tests:
+          - not_null
+      - name: event_id
+        data_tests:
+          - not_null
+      - name: event_type
+        data_tests:
+          - not_null
+
+  - name: stg_standings
+    description: One row per team per Premier League table pull.
+    columns:
+      - name: source_file
+        description: R2 file the row came from.
+        data_tests:
+          - not_null
+      - name: pulled_at
+        description: UTC time the file was pulled.
+        data_tests:
+          - not_null
+      - name: season
+        data_tests:
+          - not_null
+      - name: team_id
+        data_tests:
+          - not_null
+      - name: position
+        data_tests:
+          - not_null
+      - name: points
+        data_tests:
+          - not_null
