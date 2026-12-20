@@ -1,0 +1,10 @@
+arsenal_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: clickhouse
+      host: localhost
+      port: 8124
+      user: "{{ env_var('CH_USER') }}"
+      password: "{{ env_var('CH_PASSWORD') }}"
+      schema: staging
